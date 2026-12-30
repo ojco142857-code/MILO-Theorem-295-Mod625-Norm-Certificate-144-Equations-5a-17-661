@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Demostraci\'on completa del Teorema \#295 de MILO:\\
+Certificaci\'on m\'odulo $625$ de las $144$ ecuaciones de soporte doble\\
+en $L = 5^a \cdot 17 \cdot 661$ (\texttt{norm\_certificate})}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento expone la demostraci\'on completa, autocontenida y paso a paso del \textbf{Teorema~\#295} del \'Indice Maestro del proyecto MILO (\path{MILO.CierreFamilia_5a_17_661.Bloque3.norm_certificate}), procedente de \path{FORMAL_N3/Codigo01_MILO661_Bloque3_C2_Normas_Ensamblaje.lean} (C\'odigo~\#1, Bloque Modular~3, l\'ineas~232--340). En el problema del cuadrado m\'agico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, distintos, primitivos y con las ocho sumas m\'agicas iguales a $3 E$), dentro del Nivel~3 ($N_3$, $\omega(E) = 3$), el C\'odigo~\#1 estudia la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$).
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#295.}
+Sea \path{linearCoeffs} la lista de las $144$ ecuaciones lineales generadas por las $18$ ternas de \path{triples} sobre las cinco direcciones exactas \path{exactCoeffs} de la familia $L = 5^a \cdot 17 \cdot 661$. Entonces
+\[
+  \mathrm{linearCoeffs.all}\bigl(\lambda\,\mathrm{ab} \mapsto \mathrm{decide}(\mathrm{rowOK}(\mathrm{ab}))\bigr) = \mathrm{true},
+\]
+donde para cada fila $\mathrm{ab} = (a, b) \in \mathbb{Z}^2$ con $g = \gcd(a, b)$ y $(u, v) = (a/g, b/g)$, el predicado $\mathrm{rowOK}(\mathrm{ab})$ exige simult\'aneamente:
+\[
+  g \neq 0, \qquad a = g u, \qquad b = g v, \qquad \gcd(u, v) = 1, \qquad (u^2 + v^2) \bmod 625 \neq 0.
+\]
+
+Acompa\~namos el Teorema~\#295 de cuatro motores estructurales certificados en \path{Teorema295NormCertificateMod625Verificado.lean}:
+\begin{itemize}
+  \item \textbf{Motor 1 (\path{motor_1_puente_universal_exclusion_mod625}):} puente diof\'antico universal que excluye toda soluci\'on primitiva $(X, Y)$ de $X^2 + Y^2 = 5^{4a}$ ($a \ge 1$) anulando cualquiera de las $144$ filas.
+  \item \textbf{Motor 2 (\path{motor_2_inventario_144_y_norma_uniforme}):} certificaci\'on de las $18$ ternas, $8$ filas por terna, $144$ filas totales y norma uniforme $(17 \cdot 661)^4 = 15\,944\,155\,579\,288\,561$ en las $5$ direcciones de \path{exactCoeffs}.
+  \item \textbf{Motor 3 (\path{motor_3_exclusion_desde_triple_lineal}):} puente directo desde cualquier relaci\'on lineal $t \cdot \mathrm{value}(i, X, Y) = e \cdot \mathrm{value}(j, X, Y) + f \cdot \mathrm{value}(k, X, Y)$ con $(i, j, k) \in \mathrm{triples}$, $t \in \{1, 2\}$, $e, f \in \{1, -1\}$.
+  \item \textbf{Motor 4 (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}):} testigos exactos de necesidad para $a \ge 1$ ($a = 0$, $(1, 0)$), para $\gcd(X, Y) = 1$ ($(0, 0)$), y de no trivialidad de \path{rowOK} ($\neg \mathrm{rowOK}(7, 24)$).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#295 y sus cuatro motores cierran incondicionalmente el bloque de normas m\'odulo $625$ del soporte doble para la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$). No cierran por s\'i solos otras familias primas $L = 5^a \cdot 17 \cdot r$, ni el cierre global del Nivel~3 ($N_3$), ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Paso 1: Direcciones gaussianas exactas \texttt{exactCoeffs} y norma uniforme}
+
+En el anillo de enteros gaussianos $\mathbb{Z}[i]$, los primos $17$ y $661$ admiten las factorizaciones
+\[
+  17 = 1^2 + 4^2 = |1 + 4 i|^2, \qquad 661 = 6^2 + 25^2 = |6 + 25 i|^2.
+\]
+Sus cuartas potencias en $\mathbb{Z}[i]$ se calculan mediante multiplicaci\'on exacta (\path{gp}):
+\begin{align*}
+  (1 + 4 i)^4 &= (1 - 16 + 8 i)^2 = (-15 + 8 i)^2 = 161 - 240 i, \\
+  (6 + 25 i)^4 &= (36 - 625 + 300 i)^2 = (-589 + 300 i)^2 = 256\,921 - 353\,400 i.
+\end{align*}
+Combinando las cuatro orientaciones de conjugaci\'on $(e, f) \in \{\mathrm{false}, \mathrm{true}\}^2$ en el producto $\mathrm{gm}(\mathrm{orient}((1 + 4 i)^4, e), \mathrm{orient}((6 + 25 i)^4, f))$ e intercambiando coordenadas $(z_2, z_1)$, junto con el quinto vector puro $(0, N)$ donde $N = 17^2 \cdot 661^2 = 126\,270\,169$, se definen las cinco direcciones \path{exactCoeffs}.
+
+Por multiplicatividad de la norma gaussiana, las cinco direcciones poseen exactamente la misma norma eucl\'idea:
+\[
+  \mathrm{norm2}(z) = z_1^2 + z_2^2 = (17^4)(661^4) = (17 \cdot 661)^4 = 11\,237^4 = 15\,944\,155\,579\,288\,561.
+\]
+En detalle, los cuatro productos gaussianos $\mathrm{gm}(\mathrm{orient}(161 - 240 i, e), \mathrm{orient}(256\,921 - 353\,400 i, f))$ evaluados en aritm\'etica exacta producen:
+\begin{align*}
+  (e, f) = (\mathrm{false}, \mathrm{false}) &: (-43\,451\,719, -118\,558\,440) \longmapsto \mathrm{ec}[0] = (-118\,558\,440, -43\,451\,719), \\
+  (e, f) = (\mathrm{false}, \mathrm{true})  &: (126\,180\,281, -4\,763\,640)    \longmapsto \mathrm{ec}[1] = (-4\,763\,640, 126\,180\,281), \\
+  (e, f) = (\mathrm{true}, \mathrm{false})  &: (126\,180\,281, 4\,763\,640)     \longmapsto \mathrm{ec}[2] = (4\,763\,640, 126\,180\,281), \\
+  (e, f) = (\mathrm{true}, \mathrm{true})   &: (-43\,451\,719, 118\,558\,440)   \longmapsto \mathrm{ec}[3] = (118\,558\,440, -43\,451\,719).
+\end{align*}
+Obs\'ervese que la reflexi\'on $(z_1, z_2) \mapsto (-z_1, z_2)$ intercambia $\mathrm{ec}[0] \leftrightarrow \mathrm{ec}[3]$ y $\mathrm{ec}[1] \leftrightarrow \mathrm{ec}[2]$ dejando fijo $\mathrm{ec}[4] = (0, 126\,270\,169)$. Como esta reflexi\'on preserva el m\'aximo com\'un divisor $\gcd(a, b)$ y la norma cuadr\'atica $u^2 + v^2$, induce la coincidencia exacta de espectros m\'odulo $625$ entre pares de ternas conjugadas reflejada en la Tabla~2.
+
+Esta uniformidad de norma, junto con el conteo de las $18$ ternas de \path{triples}, las $8$ combinaciones $(t, e, f) \in \{1, 2\} \times \{1, -1\}^2$ por terna y el total $18 \times 8 = 144$ filas de \path{linearCoeffs}, queda demostrada formalmente en el \textbf{Motor~2} (\path{motor_2_inventario_144_y_norma_uniforme}) mediante \path{List.length_flatMap} y evaluaci\'on exacta.
+
+\section{Paso 2: Partici\'on en $18$ lemas y demostraci\'on del Teorema \#295}
+
+Para evitar una verificaci\'on monol\'itica sobre $144$ filas de enteros de $16$ d\'igitos, el Teorema~\#295 descompone la certificaci\'on en $18$ lemas independientes \path{tok_0}--\path{tok_17}, uno por cada terna $(i, j, k) \in \mathrm{triples}$:
+\begin{align*}
+  &\text{Bloque } (0,1,4),\; (1,0,4),\; (4,0,1),\; (0,2,4),\; (2,0,4),\; (4,0,2), \\
+  &\text{Bloque } (0,3,4),\; (3,0,4),\; (4,0,3),\; (1,2,4),\; (2,1,4),\; (4,1,2), \\
+  &\text{Bloque } (1,3,4),\; (3,1,4),\; (4,1,3),\; (2,3,4),\; (3,2,4),\; (4,2,3).
+\end{align*}
+Cada lema \path{tok_m} certifica por decisi\'on exacta en el n\'ucleo de Lean~4 (\path{decide}) que las $8$ filas de \path{tripleRows ijk} cumplen \path{rowOK}. La composici\'on \path{all_triples_ok} re\'une los $18$ lemas, y finalmente \path{List.mem_flatMap} transfiere la propiedad a toda fila $\mathrm{ab} \in \mathrm{linearCoeffs}$, demostrando el \textbf{Teorema~\#295} (\path{norm_certificate}) usando \'unicamente los axiomas \path{[propext, Quot.sound]}.
+
+La auditor\'ia independiente en Python/SymPy verifica las $144$ filas reducidas $(u, v)$ y confirma que los residuos $(u^2 + v^2) \bmod 625$ se distribuyen en exactamente $36$ clases distintas entre $1$ y $594$, con $0$ apariciones de la clase $0 \bmod 625$. La Tabla~1 muestra las cinco direcciones exactas de \path{exactCoeffs} y la Tabla~2 recoge el espectro exacto de clases residuales m\'odulo $625$ de cada uno de los $18$ lemas \path{tok_0}--\path{tok_17}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{r r r r}
+\hline
+\textbf{\'Indice} & \textbf{Coordenada $z_1$} & \textbf{Coordenada $z_2$} & \textbf{Norma $z_1^2 + z_2^2$} \\
+\hline
+\path{ec[0]} & $-118\,558\,440$ & $-43\,451\,719$  & $15\,944\,155\,579\,288\,561$ \\
+\path{ec[1]} & $-4\,763\,640$   & $126\,180\,281$  & $15\,944\,155\,579\,288\,561$ \\
+\path{ec[2]} & $4\,763\,640$    & $126\,180\,281$  & $15\,944\,155\,579\,288\,561$ \\
+\path{ec[3]} & $118\,558\,440$  & $-43\,451\,719$  & $15\,944\,155\,579\,288\,561$ \\
+\path{ec[4]} & $0$              & $126\,270\,169$  & $15\,944\,155\,579\,288\,561$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Direcciones exactas de \path{exactCoeffs} verificadas en el Motor~2 y en SymPy.}
+\end{center}
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{l l p{8.8cm}}
+\hline
+\textbf{Lema} & \textbf{Terna} & \textbf{Clases de $(u^2 + v^2) \bmod 625$ (todas $\neq 0$)} \\
+\hline
+\path{tok_0} / \path{tok_16} & $(0,1,4),\; (3,2,4)$ & $\{66, 84, 186, 191, 221, 256, 389, 534\}$ \\
+\path{tok_1} / \path{tok_15} & $(1,0,4),\; (2,3,4)$ & $\{66, 84, 96, 186, 191, 359, 419, 516\}$ \\
+\path{tok_2} / \path{tok_17} & $(4,0,1),\; (4,2,3)$ & $\{66, 84, 186, 191, 269, 389, 561\}$ \\
+\path{tok_3} / \path{tok_13} & $(0,2,4),\; (3,1,4)$ & $\{81, 211, 331, 336, 359, 361, 411, 421\}$ \\
+\path{tok_4} / \path{tok_12} & $(2,0,4),\; (1,3,4)$ & $\{51, 66, 211, 296, 336, 344, 361, 411\}$ \\
+\path{tok_5} / \path{tok_14} & $(4,0,2),\; (4,1,3)$ & $\{39, 211, 286, 336, 361, 411, 446, 575\}$ \\
+\path{tok_6} / \path{tok_7}  & $(0,3,4),\; (3,0,4)$ & $\{1, 94, 219, 234, 461, 594\}$ \\
+\path{tok_8}                 & $(4,0,3)$            & $\{1, 286, 461\}$ \\
+\path{tok_9} / \path{tok_10} & $(1,2,4),\; (2,1,4)$ & $\{1, 86, 94, 234, 344, 594\}$ \\
+\path{tok_11}                & $(4,1,2)$            & $\{1, 36, 86\}$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Espectro exacto de clases residuales m\'odulo $625$ en los $18$ lemas \path{tok_0}--\path{tok_17} ($144$ ecuaciones totales, $36$ clases distintas entre $1$ y $594$, $0$ en $0 \bmod 625$).}
+\end{center}
+
+\section{Paso 3: Lema de norma primitiva y puente universal m\'odulo $625$ (Motores~1 y~3)}
+
+\noindent\textbf{Lema 3.1 (\path{primitive_norm_295}).}
+Sean $u, v, X, Y \in \mathbb{Z}$ con $\gcd(u, v) = 1$, $\gcd(X, Y) = 1$ y $u X + v Y = 0$. Entonces $X^2 + Y^2 = u^2 + v^2$.
+
+\emph{Demostraci\'on.}
+Por la identidad de B\'ezout existen $m, n \in \mathbb{Z}$ tales que $u m + v n = 1$. Definiendo $t = m Y - n X$, calculamos:
+\begin{align*}
+  X &= X (u m + v n) = m (u X + v Y) - v (m Y - n X) = -v t, \\
+  Y &= Y (u m + v n) = n (u X + v Y) + u (m Y - n X) = u t.
+\end{align*}
+An\'alogamente, por $\gcd(X, Y) = 1$ existen $p, q \in \mathbb{Z}$ con $X p + Y q = 1$. Con $w = -v p + u q$ se tiene
+\[
+  t w = (-v t) p + (u t) q = X p + Y q = 1.
+\]
+Elevando al cuadrado resulta $(t^2)(w^2) = 1$ con $t^2 \ge 0$, luego $t^2 = 1$ en $\mathbb{Z}$. Por tanto
+\[
+  X^2 + Y^2 = (-v t)^2 + (u t)^2 = (u^2 + v^2) t^2 = u^2 + v^2. \tag*{$\square$}
+\]
+
+\medskip
+\noindent\textbf{Demostraci\'on del Motor~1 (\path{motor_1_puente_universal_exclusion_mod625}).}
+Sean $a \ge 1$, $(X, Y) \in \mathbb{Z}^2$ con $\gcd(X, Y) = 1$ y $X^2 + Y^2 = 5^{4a}$, y sea $\mathrm{ab} \in \mathrm{linearCoeffs}$ tal que $\mathrm{ab}_1 X + \mathrm{ab}_2 Y = 0$.
+\begin{enumerate}
+  \item Por el Teorema~\#295, $\mathrm{rowOK}(\mathrm{ab})$ es verdadero: $g = \mathrm{divisor}(\mathrm{ab}) \neq 0$, $\mathrm{ab}_1 = g u$, $\mathrm{ab}_2 = g v$, $\gcd(u, v) = 1$ y $(u^2 + v^2) \bmod 625 \neq 0$.
+  \item Como $g (u X + v Y) = \mathrm{ab}_1 X + \mathrm{ab}_2 Y = 0$ y $g \neq 0$, cancelando en $\mathbb{Z}$ resulta $u X + v Y = 0$.
+  \item El Lema~3.1 entrega $u^2 + v^2 = X^2 + Y^2 = 5^{4a}$.
+  \item Como $a \ge 1$, escribimos $a = 1 + b$ ($b \in \mathbb{N}$), luego $5^{4a} = 5^4 \cdot 5^{4b} = 625 \cdot 5^{4b}$, lo que implica $625 \mid (u^2 + v^2)$ y por ende $(u^2 + v^2) \bmod 625 = 0$, contradicci\'on. \hfill $\square$
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Demostraci\'on del Motor~3 (\path{motor_3_exclusion_desde_triple_lineal}).}
+Si $t \cdot \mathrm{value}(i, X, Y) = e \cdot \mathrm{value}(j, X, Y) + f \cdot \mathrm{value}(k, X, Y)$ con $(i, j, k) \in \mathrm{triples}$, $t \in \{1, 2\}$ y $e, f \in \{1, -1\}$, entonces la definici\'on de \path{linear} y \path{value} da $(\mathrm{linear}\,i\,j\,k\,t\,e\,f)_1 X + (\mathrm{linear}\,i\,j\,k\,t\,e\,f)_2 Y = 0$, y $\mathrm{linear}\,i\,j\,k\,t\,e\,f \in \mathrm{linearCoeffs}$, por lo que el Motor~1 cierra el caso de inmediato. \hfill $\square$
+
+\section{Paso 4: Necesidad estricta de hip\'otesis y testigos exactos (Motor~4)}
+
+El \textbf{Motor~4} (\path{motor_4_necesidad_hipotesis_y_testigos_exactos}) certifica tres propiedades que delimitan exactamente las hip\'otesis del puente universal:
+\begin{enumerate}
+  \item \textbf{Necesidad de $a \ge 1$:} para $a = 0$, $(X, Y) = (1, 0)$ satisface $\gcd(1, 0) = 1$, $1^2 + 0^2 = 1 = 5^{4 \cdot 0}$, y la fila $(0, 1)$ cumple $\mathrm{rowOK}(0, 1)$ (pues $g = 1 \neq 0$, $\gcd(0, 1) = 1$ y $1 \bmod 625 = 1 \neq 0$) mientras $0 \cdot 1 + 1 \cdot 0 = 0$.
+  \item \textbf{No trivialidad del criterio \path{rowOK}:} el par primitivo $(7, 24)$ tiene $\gcd(7, 24) = 1$ y $7^2 + 24^2 = 49 + 576 = 625 \equiv 0 \pmod{625}$, de modo que $\neg \mathrm{rowOK}(7, 24)$.
+  \item \textbf{Necesidad de $\gcd(X, Y) = 1$:} el par nulo $(X, Y) = (0, 0)$ satisface $\mathrm{ab}_1 \cdot 0 + \mathrm{ab}_2 \cdot 0 = 0$ para toda fila $\mathrm{ab} \in \mathbb{Z}^2$.
+\end{enumerate}
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete consta de dos archivos Lean~4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item \path{Teorema295NormCertificateMod625.lean} (\path{EXIT_CODE_1 = 0}): extracto autocontenido de \path{exactCoeffs}, \path{triples}, \path{linearCoeffs}, \path{rowOK}, \path{tok_0}--\path{tok_17} y \path{norm_certificate}.
+  \item \path{Teorema295NormCertificateMod625Verificado.lean} (\path{EXIT_CODE_2 = 0}): los cuatro motores estructurales y \path{teorema_maestro_295}.
+\end{itemize}
+
+Todas las declaraciones contienen cero \path{sorry}, cero \path{sorryAx} y no emplean \path{native_decide}. La Tabla~3 sintetiza los axiomas exactos certificados en \path{verificacion_lean_registro.txt}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{6.6cm} p{6.8cm}}
+\hline
+\textbf{Declaraci\'on certificada} & \textbf{Axiomas reportados por Lean 4.36.0} \\
+\hline
+\path{norm_certificate} & \path{[propext, Quot.sound]} \\
+\path{motor_1_puente_universal_exclusion_mod625} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_2_inventario_144_y_norma_uniforme} & \path{[propext, Quot.sound]} \\
+\path{motor_3_exclusion_desde_triple_lineal} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_4_necesidad_hipotesis_y_testigos_exactos} & \path{[propext]} \\
+\path{teorema_maestro_295} & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen de axiomas certificados en \path{verificacion_lean_registro.txt} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, $0$ \path{sorry}, $0$ \path{sorryAx}).}
+\end{center}
+
+\noindent\textbf{Cierre expl\'icito de alcance.}
+El Teorema~\#295 y \path{teorema_maestro_295} cierran incondicionalmente el bloque de normas m\'odulo $625$ del soporte doble ($144/144$ ecuaciones) para toda la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$). Permanecen abiertos fuera de este teorema otras familias primas, el cierre global de $N_3$ y el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}

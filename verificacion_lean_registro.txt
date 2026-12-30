@@ -1,0 +1,19 @@
+LEAN_ACTIVOS: 0
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== COMPILANDO Teorema295NormCertificateMod625.lean ===
+'MILO.CierreFamilia_5a_17_661.Bloque3.norm_certificate' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1: 0
+=== COMPILANDO Teorema295NormCertificateMod625Verificado.lean ===
+'MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_1_puente_universal_exclusion_mod625' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_2_inventario_144_y_norma_uniforme' depends on axioms: [propext,
+ Quot.sound]
+'MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_3_exclusion_desde_triple_lineal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_4_necesidad_hipotesis_y_testigos_exactos' depends on axioms: [propext]
+'MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.teorema_maestro_295' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_2: 0

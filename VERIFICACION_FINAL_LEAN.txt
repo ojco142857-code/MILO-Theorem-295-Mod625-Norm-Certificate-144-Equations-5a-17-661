@@ -1,0 +1,37 @@
+VERIFICACION FORMAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #295 DE MILO
+====================================================================
+
+Identificador del Índice Maestro : Teorema #295
+Declaración Lean 4               : MILO.CierreFamilia_5a_17_661.Bloque3.norm_certificate
+Sección MILO                     : Código #1, Bloque Modular 3
+Fuente original                  : FORMAL_N3/Codigo01_MILO661_Bloque3_C2_Normas_Ensamblaje.lean (L232-L340)
+Carpeta del paquete              : 154_Teorema_295_Norm_Certificate_Mod625
+Toolchain                        : leanprover/lean4:v4.36.0
+Modo de compilación              : Serie estricto (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADO DE COMPILACIÓN (verificacion_lean_registro.txt):
+- Teorema295NormCertificateMod625.lean           : EXIT_CODE_1 = 0
+- Teorema295NormCertificateMod625Verificado.lean : EXIT_CODE_2 = 0
+- sorry / admit                                  : 0
+- sorryAx                                        : 0
+- native_decide                                  : 0 (no utilizado)
+
+AXIOMAS (#print axioms):
+1. MILO.CierreFamilia_5a_17_661.Bloque3.norm_certificate
+   -> [propext, Quot.sound]
+2. MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_1_puente_universal_exclusion_mod625
+   -> [propext, Classical.choice, Quot.sound]
+3. MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_2_inventario_144_y_norma_uniforme
+   -> [propext, Quot.sound]
+4. MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_3_exclusion_desde_triple_lineal
+   -> [propext, Classical.choice, Quot.sound]
+5. MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.motor_4_necesidad_hipotesis_y_testigos_exactos
+   -> [propext]
+6. MILO.CierreFamilia_5a_17_661.Bloque3.Verificado295.teorema_maestro_295
+   -> [propext, Classical.choice, Quot.sound]
+
+VERIFICACIÓN INDEPENDIENTE EN SYMPY:
+- 144/144 ecuaciones de soporte doble verificadas en aritmética exacta (18 ternas × 8 filas).
+- Norma uniforme de las 5 entradas de exactCoeffs: (17 * 661)^4 = 15944155579288561.
+- 36 clases distintas módulo 625 (mínimo 1, máximo 594, 0 filas en 0 mod 625).
+- Estado: SYMPY_ALL_OK.
